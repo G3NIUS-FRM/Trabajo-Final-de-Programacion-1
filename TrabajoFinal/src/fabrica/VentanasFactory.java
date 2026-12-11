@@ -3,6 +3,8 @@ package fabrica;
 import modelos.Usuario;
 import ventanas.*;
 
+//Se utiliza una fabrica para crear las ventanas desde esta clase
+//Ayuda al programa a simplificar codigo y le permite escalar con multiples ventanas
 public class VentanasFactory {
 
   public static VentanaBase crearLogin() {

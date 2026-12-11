@@ -6,6 +6,7 @@ import java.util.List;
 import modelos.Usuario;
 import observador.SujetoObservador;
 
+//Se utiliza DAO para manejar las consultas de los usuarios
 public class UsuarioDAO extends SujetoObservador {
 
   private static UsuarioDAO instancia;
@@ -17,6 +18,7 @@ public class UsuarioDAO extends SujetoObservador {
     return ConexionDB.getInstancia().getConexion();
   }
 
+  //Se utiliza Singleton para compartir la misma instancia
   public static UsuarioDAO getInstancia() {
     if (instancia == null) {
       instancia = new UsuarioDAO();

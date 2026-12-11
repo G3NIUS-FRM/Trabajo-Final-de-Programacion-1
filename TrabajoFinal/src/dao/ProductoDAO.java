@@ -6,6 +6,8 @@ import java.util.List;
 import modelos.Producto;
 import observador.SujetoObservador;
 
+//Se utiliza DAO para manejar las consultas de los productos
+//Se utiliza Observer para actualizar la tabla cuando cambia un producto
 public class ProductoDAO extends SujetoObservador {
 
   private static ProductoDAO instancia;
@@ -17,6 +19,7 @@ public class ProductoDAO extends SujetoObservador {
     return ConexionDB.getInstancia().getConexion();
   }
 
+  //Se utiliza Singleton para compartir la misma instancia
   public static ProductoDAO getInstancia() {
     if (instancia == null) {
       instancia = new ProductoDAO();
