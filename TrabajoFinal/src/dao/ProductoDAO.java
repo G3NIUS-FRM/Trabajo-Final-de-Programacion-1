@@ -28,8 +28,8 @@ public class ProductoDAO extends SujetoObservador {
   }
 
   public boolean crear(Producto producto) {
-    String query = "INSERT INTO productos(nombre, marca, categoria, "
-        + "precio, cantidad) VALUES(?,?,?,?,?)";
+    String query = "INSERT INTO productos(NombreProducto, MarcaProducto, CategoriaProducto, "
+        + "PrecioProducto, StockProducto) VALUES(?,?,?,?,?)";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setString(1, producto.getNombre());
@@ -49,9 +49,9 @@ public class ProductoDAO extends SujetoObservador {
   }
 
   public boolean actualizar(Producto producto) {
-    String query = "UPDATE productos SET nombre = ?, marca = ?, categoria = ?, "
-        + "precio = ?, cantidad = ?, updated_at = CURRENT_TIMESTAMP "
-        + "WHERE id = ? AND deleted_at IS NULL";
+    String query = "UPDATE productos SET NombreProducto = ?, MarcaProducto = ?, CategoriaProducto = ?, "
+        + "PrecioProducto = ?, StockProducto = ?, updated_at = CURRENT_TIMESTAMP "
+        + "WHERE idProducto = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setString(1, producto.getNombre());
@@ -75,7 +75,7 @@ public class ProductoDAO extends SujetoObservador {
 
   public boolean eliminar(Integer id) {
     String query = "UPDATE productos SET deleted_at = CURRENT_TIMESTAMP "
-        + "WHERE id = ? AND deleted_at IS NULL";
+        + "WHERE idProducto = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setInt(1, id);
@@ -92,20 +92,20 @@ public class ProductoDAO extends SujetoObservador {
   }
 
   public List<Producto> buscarTodos() {
-    String query = "SELECT id, nombre, marca, categoria, "
-        + "precio, cantidad FROM productos WHERE deleted_at IS NULL ORDER BY nombre";
+    String query = "SELECT idProducto, NombreProducto, MarcaProducto, CategoriaProducto, "
+        + "PrecioProducto, StockProducto FROM productos WHERE deleted_at IS NULL ORDER BY NombreProducto";
     List<Producto> listaProductos = new ArrayList<>();
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       try (ResultSet rs = ps.executeQuery()) {
         while (rs.next()) {
           listaProductos.add(new Producto(
-              rs.getInt("id"),
-              rs.getString("nombre"),
-              rs.getString("marca"),
-              rs.getString("categoria"),
-              rs.getDouble("precio"),
-              rs.getInt("cantidad")));
+              rs.getInt("idProducto"),
+              rs.getString("NombreProducto"),
+              rs.getString("MarcaProducto"),
+              rs.getString("CategoriaProducto"),
+              rs.getDouble("PrecioProducto"),
+              rs.getInt("StockProducto")));
         }
       }
     } catch (SQLException e) {

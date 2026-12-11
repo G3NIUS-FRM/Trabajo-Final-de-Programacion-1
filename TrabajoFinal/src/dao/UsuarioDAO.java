@@ -27,8 +27,8 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   public Usuario login(String username, String password) {
-    String query = "SELECT id, usuario, nombre, apellido, telefono, correo "
-        + "FROM usuarios WHERE usuario = ? AND password = ? AND deleted_at IS NULL";
+    String query = "SELECT idUser, UserName, Nombre, Apellido, Telefono, Email "
+        + "FROM usuarios WHERE UserName = ? AND Password = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setString(1, username);
@@ -37,12 +37,12 @@ public class UsuarioDAO extends SujetoObservador {
       try (ResultSet rs = ps.executeQuery()) {
         if (rs.next()) {
           return new Usuario(
-              rs.getInt("id"),
-              rs.getString("usuario"),
-              rs.getString("nombre"),
-              rs.getString("apellido"),
-              rs.getString("telefono"),
-              rs.getString("correo"));
+              rs.getInt("idUser"),
+              rs.getString("UserName"),
+              rs.getString("Nombre"),
+              rs.getString("Apellido"),
+              rs.getString("Telefono"),
+              rs.getString("Email"));
         }
       }
     } catch (SQLException e) {
@@ -52,10 +52,10 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   public boolean crear(Usuario usuario) {
-    String buscar = "SELECT id, deleted_at FROM usuarios WHERE usuario = ?";
-    String reactivar = "UPDATE usuarios SET nombre = ?, apellido = ?, telefono = ?, correo = ?, password = ?, "
-        + "updated_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE id = ?";
-    String insertar = "INSERT INTO usuarios(usuario, nombre, apellido, telefono, correo, password) "
+    String buscar = "SELECT idUser, deleted_at FROM usuarios WHERE UserName = ?";
+    String reactivar = "UPDATE usuarios SET Nombre = ?, Apellido = ?, Telefono = ?, Email = ?, Password = ?, "
+        + "updated_at = CURRENT_TIMESTAMP, deleted_at = NULL WHERE idUser = ?";
+    String insertar = "INSERT INTO usuarios(UserName, Nombre, Apellido, Telefono, Email, Password) "
         + "VALUES(?,?,?,?,?,?)";
 
     try {
@@ -66,7 +66,7 @@ public class UsuarioDAO extends SujetoObservador {
         ps.setString(1, usuario.getUsername());
         try (ResultSet rs = ps.executeQuery()) {
           if (rs.next()) {
-            idExistente = rs.getInt("id");
+            idExistente = rs.getInt("idUser");
             eliminado = rs.getTimestamp("deleted_at") != null;
           }
         }
@@ -112,9 +112,9 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   public boolean actualizar(Usuario usuario) {
-    String query = "UPDATE usuarios SET usuario = ?, nombre = ?, apellido = ?, telefono = ?, correo = ?, "
-        + "password = COALESCE(?, password), updated_at = CURRENT_TIMESTAMP "
-        + "WHERE id = ? AND deleted_at IS NULL";
+    String query = "UPDATE usuarios SET UserName = ?, Nombre = ?, Apellido = ?, Telefono = ?, Email = ?, "
+        + "Password = COALESCE(?, Password), updated_at = CURRENT_TIMESTAMP "
+        + "WHERE idUser = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setString(1, usuario.getUsername());
@@ -138,7 +138,7 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   public boolean eliminar(Integer id) {
-    String query = "UPDATE usuarios SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL";
+    String query = "UPDATE usuarios SET deleted_at = CURRENT_TIMESTAMP WHERE idUser = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setInt(1, id);
@@ -155,20 +155,20 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   public List<Usuario> buscarTodos() {
-    String query = "SELECT id, usuario, nombre, apellido, telefono, correo "
-        + "FROM usuarios WHERE deleted_at IS NULL ORDER BY usuario";
+    String query = "SELECT idUser, UserName, Nombre, Apellido, Telefono, Email "
+        + "FROM usuarios WHERE deleted_at IS NULL ORDER BY UserName";
     List<Usuario> listaUsuarios = new ArrayList<>();
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       try (ResultSet rs = ps.executeQuery()) {
         while (rs.next()) {
           listaUsuarios.add(new Usuario(
-              rs.getInt("id"),
-              rs.getString("usuario"),
-              rs.getString("nombre"),
-              rs.getString("apellido"),
-              rs.getString("telefono"),
-              rs.getString("correo")));
+              rs.getInt("idUser"),
+              rs.getString("UserName"),
+              rs.getString("Nombre"),
+              rs.getString("Apellido"),
+              rs.getString("Telefono"),
+              rs.getString("Email")));
         }
       }
     } catch (SQLException e) {
@@ -178,7 +178,7 @@ public class UsuarioDAO extends SujetoObservador {
   }
 
   private boolean emailRegistrado(String email) {
-    String query = "SELECT id FROM usuarios WHERE correo = ? AND deleted_at IS NULL";
+    String query = "SELECT idUser FROM usuarios WHERE Email = ? AND deleted_at IS NULL";
 
     try (PreparedStatement ps = conexion().prepareStatement(query)) {
       ps.setString(1, email);

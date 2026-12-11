@@ -8,8 +8,8 @@ Se esta utilizando Singleton para la conexion
 public class ConexionDB {
   private static final String JDBC_URL = "jdbc:mysql://mysql-2773bfae-mysql-p1.g.aivencloud.com:12384/almacenitlafinal"
       + "?sslMode=REQUIRED&serverTimezone=UTC&connectTimeout=10000&socketTimeout=30000";
-  private static final String USERNAME = "avnadmin";
-  private static final String PASSWORD = "AVNS_vIImgKr7gPuXTjN-LK5";
+  private static final String USERNAME = "estudiantes";
+  private static final String PASSWORD = "ITLA_P1!r8K4xN7mQ2vL9";
 
   private Connection conn;
   private static ConexionDB instancia;
