@@ -1,0 +1,6 @@
+{
+  "java.project.sourcePaths": ["TrabajoFinal\\src"],
+  "java.project.referencedLibraries": [
+    "TrabajoFinal\\lib\\mysql-connector-j-26.10.0.jar"
+  ]
+}

@@ -1,0 +1,113 @@
+package dao;
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import modelos.Producto;
+import observador.SujetoObservador;
+
+public class ProductoDAO extends SujetoObservador {
+
+  private static ProductoDAO instancia;
+
+  private ProductoDAO() {
+  }
+
+  private Connection conexion() {
+    return ConexionDB.getInstancia().getConexion();
+  }
+
+  public static ProductoDAO getInstancia() {
+    if (instancia == null) {
+      instancia = new ProductoDAO();
+    }
+    return instancia;
+  }
+
+  public boolean crear(Producto producto) {
+    String query = "INSERT INTO productos(nombre, marca, categoria, "
+        + "precio, cantidad) VALUES(?,?,?,?,?)";
+
+    try (PreparedStatement ps = conexion().prepareStatement(query)) {
+      ps.setString(1, producto.getNombre());
+      ps.setString(2, producto.getMarca());
+      ps.setString(3, producto.getCategoria());
+      ps.setDouble(4, producto.getPrecio());
+      ps.setInt(5, producto.getStock());
+
+      ps.executeUpdate();
+      notificar();
+      return true;
+
+    } catch (SQLException e) {
+      System.err.println("Hubo un error creando un producto" + e);
+    }
+    return false;
+  }
+
+  public boolean actualizar(Producto producto) {
+    String query = "UPDATE productos SET nombre = ?, marca = ?, categoria = ?, "
+        + "precio = ?, cantidad = ?, updated_at = CURRENT_TIMESTAMP "
+        + "WHERE id = ? AND deleted_at IS NULL";
+
+    try (PreparedStatement ps = conexion().prepareStatement(query)) {
+      ps.setString(1, producto.getNombre());
+      ps.setString(2, producto.getMarca());
+      ps.setString(3, producto.getCategoria());
+      ps.setDouble(4, producto.getPrecio());
+      ps.setInt(5, producto.getStock());
+      ps.setInt(6, producto.getId());
+
+      boolean actualizado = ps.executeUpdate() > 0;
+      if (actualizado) {
+        notificar();
+      }
+      return actualizado;
+
+    } catch (SQLException e) {
+      System.err.println("Hubo un error al actualizar el producto seleccionado" + e);
+    }
+    return false;
+  }
+
+  public boolean eliminar(Integer id) {
+    String query = "UPDATE productos SET deleted_at = CURRENT_TIMESTAMP "
+        + "WHERE id = ? AND deleted_at IS NULL";
+
+    try (PreparedStatement ps = conexion().prepareStatement(query)) {
+      ps.setInt(1, id);
+      boolean eliminado = ps.executeUpdate() > 0;
+      if (eliminado) {
+        notificar();
+      }
+      return eliminado;
+
+    } catch (SQLException e) {
+      System.err.println("Hubo un error al eliminar el producto seleccionado" + e);
+    }
+    return false;
+  }
+
+  public List<Producto> buscarTodos() {
+    String query = "SELECT id, nombre, marca, categoria, "
+        + "precio, cantidad FROM productos WHERE deleted_at IS NULL ORDER BY nombre";
+    List<Producto> listaProductos = new ArrayList<>();
+
+    try (PreparedStatement ps = conexion().prepareStatement(query)) {
+      try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+          listaProductos.add(new Producto(
+              rs.getInt("id"),
+              rs.getString("nombre"),
+              rs.getString("marca"),
+              rs.getString("categoria"),
+              rs.getDouble("precio"),
+              rs.getInt("cantidad")));
+        }
+      }
+    } catch (SQLException e) {
+      System.err.println("Hubo un error buscando los productos" + e);
+    }
+    return listaProductos;
+  }
+}
